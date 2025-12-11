@@ -1,0 +1,30 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven'
+        jdk 'Java-17'  // Match the name you set in Global Tool Configuration
+    }
+    
+    environment {
+        DOCKER_IMAGE = "hello-world-app"
+        DOCKER_TAG = "${BUILD_NUMBER}"
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Derakings/Java-web-app.git'
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('hello-world') {
+                    sh 'mvn clean package'
+                }
+            }
+        }
+    }
+}

@@ -4,6 +4,7 @@ metadata:
   name: valaxy-regapp
   labels: 
      app: regapp
+     version: v1
 
 spec:
   replicas: 2 
@@ -15,6 +16,7 @@ spec:
     metadata:
       labels:
         app: regapp
+        version: v1
     spec:
       containers:
       - name: regapp
@@ -22,6 +24,47 @@ spec:
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
+          name: http
+          protocol: TCP
+        
+        # Resource limits for better cluster management
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        
+        # Liveness probe - checks if container is alive
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        
+        # Readiness probe - checks if container is ready to serve traffic
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 5
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 3
+        
+        # Environment variables (example)
+        env:
+        - name: JAVA_OPTS
+          value: "-Xmx256m -Xms128m"
+  
   strategy:
     type: RollingUpdate
     rollingUpdate:

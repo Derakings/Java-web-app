@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  regapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: regapp:latest
+    container_name: regapp-local
+    ports:
+      - "8080:8080"
+    environment:
+      - JAVA_OPTS=-Xmx256m -Xms128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
